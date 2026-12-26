@@ -1,0 +1,34 @@
+# Virtual environment
+venv/
+
+# Environment variables (secrets)
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Raw data (fetched from APIs, not tracked)
+data/raw/
+
+# IDE settings
+.vscode/
+.idea/
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Model artifacts (stored in Hopsworks, not Git)
+*.pkl
+*.pth
+*.joblib
+
+# Distribution
+dist/
+build/
+*.egg-info/

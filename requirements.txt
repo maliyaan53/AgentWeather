@@ -1,0 +1,34 @@
+# Data fetching and processing
+requests==2.34.2
+pandas==2.3.3
+numpy==2.0.2
+python-dotenv==1.0.0
+
+# Feature Store and Model Registry
+hopsworks==5.3.1
+
+# Machine Learning
+scikit-learn==1.5.2
+statsmodels==0.14.4
+
+# Deep Learning (CPU only)
+torch==2.1.2
+
+# Agents
+langgraph==0.2.60
+langchain-core==0.3.28
+groq==0.4.2
+
+# Explainability
+shap==0.46.0
+
+# Dashboard
+streamlit==1.40.0
+plotly==5.18.0
+
+# EDA
+matplotlib==3.9.2
+seaborn==0.13.2
+
+# Jupyter
+jupyter==1.0.0
