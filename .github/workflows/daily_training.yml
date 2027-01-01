@@ -1,0 +1,50 @@
+name: Daily Model Training
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run feature pipeline
+        env:
+          OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
+          AQICN_API_KEY: ${{ secrets.AQICN_API_KEY }}
+          HOPSWORKS_API_KEY: ${{ secrets.HOPSWORKS_API_KEY }}
+        run: python -m src.feature_pipeline.pipeline
+
+      - name: Train Random Forest
+        run: python -m src.training_pipeline.train_rf
+
+      - name: Train SARIMAX
+        run: python -m src.training_pipeline.train_sarimax
+
+      - name: Train LSTM
+        run: python -m src.training_pipeline.train_lstm
+
+      - name: Evaluate models
+        run: python -m src.training_pipeline.evaluate
+
+      - name: Upload models
+        uses: actions/upload-artifact@v4
+        with:
+          name: trained-models-${{ github.run_number }}
+          path: |
+            models/
+            reports/model_comparison.json
+          retention-days: 30

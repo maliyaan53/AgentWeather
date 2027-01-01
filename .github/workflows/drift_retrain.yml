@@ -1,0 +1,65 @@
+name: Drift-Triggered Retraining
+
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: "Reason for retraining"
+        required: false
+        default: "drift detected"
+
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run feature pipeline
+        env:
+          OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
+          AQICN_API_KEY: ${{ secrets.AQICN_API_KEY }}
+          HOPSWORKS_API_KEY: ${{ secrets.HOPSWORKS_API_KEY }}
+        run: python -m src.feature_pipeline.pipeline
+
+      - name: Run backfill
+        env:
+          OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
+          AQICN_API_KEY: ${{ secrets.AQICN_API_KEY }}
+          HOPSWORKS_API_KEY: ${{ secrets.HOPSWORKS_API_KEY }}
+        run: python -m src.feature_pipeline.backfill
+
+      - name: Train Random Forest
+        run: python -m src.training_pipeline.train_rf
+
+      - name: Train SARIMAX
+        run: python -m src.training_pipeline.train_sarimax
+
+      - name: Train LSTM
+        run: python -m src.training_pipeline.train_lstm
+
+      - name: Evaluate and select best
+        run: python -m src.training_pipeline.evaluate
+
+      - name: Run drift check
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: python -m src.agents.drift_agent
+
+      - name: Upload retrained models
+        uses: actions/upload-artifact@v4
+        with:
+          name: retrained-models-${{ github.run_number }}
+          path: |
+            models/
+            reports/model_comparison.json
+          retention-days: 30
